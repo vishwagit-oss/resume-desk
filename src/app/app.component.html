@@ -1,0 +1,116 @@
+<div class="app">
+  <section class="editor">
+    <header>
+      <p class="mark">Resume desk</p>
+      <h1>Build a one-page resume for the role in front of you.</h1>
+      <ol class="steps">
+        <li>Paste the posting</li>
+        <li>Keep your real history</li>
+        <li>Note any changes</li>
+      </ol>
+    </header>
+
+    <label for="job">Job posting</label>
+    <textarea id="job" rows="8" [value]="jobText" (input)="jobText = asText($event)" placeholder="Paste the full posting here."></textarea>
+
+    <label class="check">
+      <input type="checkbox" [checked]="matchJob" (change)="matchJob = asChecked($event)" />
+      Match the objective and skills to this job
+    </label>
+
+    <label for="resume">Your checked history</label>
+    <p class="hint">Taken from your GitHub, LinkedIn, and the jobs you confirmed. Edit this only when that work changes. Do not paste a job posting here.</p>
+    <textarea id="resume" rows="14" [value]="resumeText" (input)="resumeText = asText($event)"></textarea>
+
+    <label for="changes">Changes for this application</label>
+    <textarea id="changes" rows="6" [value]="changesText" (input)="changesText = asText($event)" placeholder="One change per line. Examples:&#10;Company is Kids Help Phone&#10;Remove Food Basics&#10;Lead with dashboard&#10;Objective: Seeking ...&#10;Shorter"></textarea>
+
+    <div class="actions">
+      <button type="button" class="primary" (click)="create()">Create resume</button>
+      <button type="button" (click)="download()">Download PDF</button>
+      <button type="button" class="quiet" (click)="reset()">Restore saved resume</button>
+    </div>
+    <p class="notice">{{ notice }}</p>
+    <p class="hint">Download opens the print window. Choose Save as PDF and set margins to None.</p>
+  </section>
+
+  <section class="preview">
+    <p class="preview-label">One-page preview</p>
+    @if (overflow) {
+      <p class="warn">This resume is taller than one page. Shorten a line in your history or changes, then create it again.</p>
+    }
+    <article class="sheet" #sheet [class.over]="overflow">
+      <h2 class="name">{{ resume.name }}</h2>
+      <p class="contact">
+        {{ resume.location }}
+        @for (link of resume.links; track link.url) {
+          <span> | </span><a [href]="link.url">{{ link.label }}</a>
+        }
+      </p>
+
+      <h3>Objective</h3>
+      <p class="copy">{{ resume.objective }}</p>
+
+      <h3>Skills</h3>
+      @for (group of resume.skills; track group.label) {
+        <p class="copy"><strong>{{ group.label }}:</strong> {{ group.items.join(', ') }}</p>
+      }
+
+      <h3>Projects</h3>
+      <ul>
+        @for (project of resume.projects; track project.title) {
+          <li>
+            @if (project.url) {
+              <a [href]="project.url"><strong>{{ project.title }}</strong></a>
+            } @else {
+              <strong>{{ project.title }}</strong>
+            }<span>: </span>@for (part of project.body; track $index) {
+              @if (part.url) {
+                <a [href]="part.url">{{ part.text }}</a>
+              } @else {
+                <span>{{ part.text }}</span>
+              }
+            }
+          </li>
+        }
+      </ul>
+
+      <h3>Experience</h3>
+      @for (job of resume.jobs; track job.title + job.dates) {
+        <div class="pair title">
+          <span>{{ job.title }}</span>
+          <span>{{ job.dates }}</span>
+        </div>
+        <div class="pair org">
+          <span>{{ job.org }}</span>
+          <span>{{ job.location }}</span>
+        </div>
+        <ul>
+          @for (bullet of job.bullets; track $index) {
+            <li>
+              @for (part of bullet; track $index) {
+                @if (part.url) {
+                  <a [href]="part.url">{{ part.text }}</a>
+                } @else {
+                  <span>{{ part.text }}</span>
+                }
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <h3>Education</h3>
+      @for (school of resume.schools; track school.school) {
+        <div class="pair title">
+          <span>{{ school.school }}</span>
+          <span>{{ school.dates }}</span>
+        </div>
+        <div class="pair org">
+          <span>{{ school.degree }}</span>
+          <span>{{ school.location }}</span>
+        </div>
+      }
+    </article>
+  </section>
+</div>
